@@ -76,8 +76,6 @@ public void OnPluginStart()
 	
 	RegConsoleCmd("sm_rtv", Command_RTV);
 	
-	AutoExecConfig(true, "rtv");
-
 	OnMapEnd();
 
 	/* Handle late load */

@@ -106,6 +106,10 @@ int g_winCount[MAXTEAMS];
 #define VOTE_EXTEND "##extend##"
 #define VOTE_DONTCHANGE "##dontchange##"
 
+/* EsportAdria: maps a vote keeps to choose from, if the list has that many. */
+#define MIN_CHOICES 3
+int g_MaxOldMaps;
+
 public void OnPluginStart()
 {
 	LoadTranslations("mapchooser.phrases");
@@ -174,8 +178,6 @@ public void OnPluginStart()
 		HookEvent("player_death", Event_PlayerDeath);		
 	}
 	
-	AutoExecConfig(true, "mapchooser");
-	
 	//Change the mp_bonusroundtime max so that we have time to display the vote
 	//If you display a vote during bonus time good defaults are 17 vote duration and 19 mp_bonustime
 	if (g_Cvar_Bonusroundtime)
@@ -219,6 +221,20 @@ public void OnConfigsExecuted()
 		}
 	}
 	
+	/* EsportAdria: no vote may run out of maps on a short list, whatever sm_mapvote_exclude says. */
+	int total = 0;
+	char listed[PLATFORM_MAX_PATH];
+	for (int i = 0; i < g_MapList.Length; i++)
+	{
+		g_MapList.GetString(i, listed, sizeof(listed));
+		if (FindMap(listed, listed, sizeof(listed)) != FindMap_NotFound)
+		{
+			total++;
+		}
+	}
+	int choices = g_Cvar_IncludeMaps.IntValue < MIN_CHOICES ? g_Cvar_IncludeMaps.IntValue : MIN_CHOICES;
+	g_MaxOldMaps = total - 1 - choices > 0 ? total - 1 - choices : 0;
+
 	/* First-load previous maps from a text file when persistency is enabled. */
 	static bool g_FirstConfigExec = true;
 	if (g_FirstConfigExec)
@@ -231,6 +247,7 @@ public void OnConfigsExecuted()
 		g_FirstConfigExec = false;
 	}
 	
+	TrimOldMaps();
 	CreateNextVote();
 	SetupTimeleftTimer();
 	
@@ -274,15 +291,35 @@ public void OnMapEnd()
 	RemoveStringFromArray(g_OldMapList, map);
 	g_OldMapList.PushString(map);
 				
-	while (g_OldMapList.Length > g_Cvar_ExcludeMaps.IntValue)
-	{
-		g_OldMapList.Erase(0);
-	}	
+	TrimOldMaps();
 	
 	if (g_Cvar_PersistentMaps.BoolValue)
 	{
 		WritePreviousMapsToText();
 	}
+}
+
+/* EsportAdria */
+void TrimOldMaps()
+{
+	int keep = g_Cvar_ExcludeMaps.IntValue < g_MaxOldMaps ? g_Cvar_ExcludeMaps.IntValue : g_MaxOldMaps;
+	while (g_OldMapList.Length > keep)
+	{
+		g_OldMapList.Erase(0);
+	}
+}
+
+/* EsportAdria */
+bool IsAnyPlayerInGame()
+{
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (IsClientInGame(i) && !IsFakeClient(i))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 public void OnClientDisconnect(int client)
@@ -564,7 +601,8 @@ void InitiateVote(MapChange when, ArrayList inputlist=null)
 {
 	g_WaitingForVote = true;
 	
-	if (IsVoteInProgress())
+	/* EsportAdria: with only bots on the server the vote waits for the first player. */
+	if (IsVoteInProgress() || !IsAnyPlayerInGame())
 	{
 		// Can't start a vote, try again in 5 seconds.
 		//g_RetryTimer = CreateTimer(5.0, Timer_StartMapVote, _, TIMER_FLAG_NO_MAPCHANGE);
@@ -993,7 +1031,7 @@ void CreateNextVote()
 	GetCurrentMap(map, sizeof(map));
 	RemoveStringFromArray(tempMaps, map);
 	
-	if (g_Cvar_ExcludeMaps.IntValue && tempMaps.Length > g_Cvar_ExcludeMaps.IntValue)
+	if (g_OldMapList.Length)
 	{
 		for (int i = 0; i < g_OldMapList.Length; i++)
 		{
