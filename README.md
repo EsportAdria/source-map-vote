@@ -22,7 +22,7 @@ The maps are the ones chosen for the server in the panel (`cfg/mapcycle.txt`).
 - Settings come from `addons/sourcemod/configs/mapvote_settings.cfg`, the file the panel's form writes. No `cfg/sourcemod/*.cfg` is created.
 - A short map list always keeps up to three maps in the vote, whatever the number of recent maps to leave out is.
 - With only bots on the server no vote is held; it starts when a player is in, or the server goes to the next map in the list.
-- CS:GO's own vote on the score screen is off, and the server changes the map when the match ends.
+- CS:GO's own vote on the score screen is off, and the server changes the map when the match ends. With respawns on (Deathmatch) a round never ends by itself, so the settings plugin ends it as a draw when the time limit is over.
 
 Do not run it together with Surf: that has a map vote of its own.
 
