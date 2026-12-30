@@ -24,7 +24,7 @@ The maps are the ones chosen for the server in the panel (`cfg/mapcycle.txt`).
 - With only bots on the server no vote is held; it starts when a player is in, or the server goes to the next map in the list.
 - CS:GO's own vote on the score screen is off, and the server changes the map when the match ends. With respawns on (Deathmatch) a round never ends by itself, so the settings plugin ends it as a draw when the time limit is over.
 
-Do not run it together with Surf: that has a map vote of its own. On CS:GO, do not run it together with csgo-deathmatch v3.0.0-ea.2 either: with a real player on it that server can crash when the map changes.
+Do not run it together with Surf: that has a map vote of its own. On CS:GO, use csgo-deathmatch v3.0.0-ea.3 or newer next to it: with an older one the server can crash when the map changes.
 
 ## Build
 
