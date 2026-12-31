@@ -405,6 +405,12 @@ void SetupTimeleftTimer()
 			data.Reset();
 		}		
 	}
+	else if (g_VoteTimer != null)
+	{
+		// The time limit was switched off: the vote set for the old limit must not start.
+		KillTimer(g_VoteTimer);
+		g_VoteTimer = null;
+	}
 }
 
 public Action Timer_StartMapVote(Handle timer, DataPack data)
